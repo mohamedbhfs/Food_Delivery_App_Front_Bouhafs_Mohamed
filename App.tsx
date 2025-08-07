@@ -1,131 +1,121 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import React from 'react';
-import type {PropsWithChildren} from 'react';
-import {
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
-
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
-
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
-
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
+import React, { useCallback, useEffect, useState } from 'react';
+import { NavigationContainer, useFocusEffect } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Onboarding from './screens/Onboarding';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Home from './screens/Home';
+import Panier from './screens/Panier';
+import Customtab from './components/Customtab';
+import Accountsetting from './screens/Accountsetting';
+import Notification from './screens/Notification';
+import FoodDetails from './screens/FoodDetails';
+import { ParametreScreen } from './Types/ParametreScreen';
+import logIn from './screens/logIn';
+import Signup from './screens/Signup';
+import { api } from './src/api/api';
+import { InterceptorReponse } from './functions/InterceptorReponse';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import { Provider } from 'react-redux';
+import store from './Redux/Store';
+import messaging from '@react-native-firebase/messaging';
+import Appheader from './components/Appheader';
+import { GetNotifications } from './functions/GetNotifications';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from './Redux/Store';
+import { Notificationpermission } from './components/PermissionNotification';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+import { isValidNotification } from './functions/ValidateNotificationTypeScript';
+import { addNotification } from './Redux/NotificationsSlice';
+import { useNetInfo } from '@react-native-community/netinfo';
+import { View,Text } from 'react-native';
+import { poppinregular } from './Constants/Constant';
+const Stack = createNativeStackNavigator<ParametreScreen>();
+const Tab = createBottomTabNavigator();
+const AppHeaderComponent = () => <Appheader/>;
+const MainTabs = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  useFocusEffect(
+    useCallback(()=>{
+      console.log('execute');
+      GetNotifications(dispatch);
+    },[dispatch])
   );
-}
-
-function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  };
-
-  /*
-   * To keep the template simple and small we're adding padding to prevent view
-   * from rendering under the System UI.
-   * For bigger apps the recommendation is to use `react-native-safe-area-context`:
-   * https://github.com/AppAndFlow/react-native-safe-area-context
-   *
-   * You can read more about it here:
-   * https://github.com/react-native-community/discussions-and-proposals/discussions/827
-   */
-  const safePadding = '5%';
-
+  useEffect(()=>{
+    const VerifyNotificationpermission = async ()=>{
+      const IsAppled = await AsyncStorage.getItem('IsPermissionNotifcationAppled');
+      if(IsAppled === null) {Notificationpermission();}
+      const unsubscribe = messaging().onMessage(async(remoteMessage:FirebaseMessagingTypes.RemoteMessage) =>{
+      const notification = remoteMessage.data;
+      if(isValidNotification(notification)) {
+        const IsRead = parseInt(notification.IsRead,10);
+        dispatch(addNotification({IsRead:IsRead,Title:notification.Title,CreatedAt:notification.CreatedAt}));
+      }
+    });
+    return unsubscribe;
+    };
+    VerifyNotificationpermission();
+  },[dispatch]);
   return (
-    <View style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        style={backgroundStyle}>
-        <View style={{paddingRight: safePadding}}>
-          <Header/>
-        </View>
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-            paddingHorizontal: safePadding,
-            paddingBottom: safePadding,
-          }}>
-          <Section title="Step One">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
-      </ScrollView>
-    </View>
+    <Tab.Navigator initialRouteName="Home" screenOptions={({})=>({
+      header:AppHeaderComponent,
+    })} tabBar={(props)=><Customtab {...props}/>}>
+      <Tab.Screen name="Home" component={Home} />
+      <Tab.Screen name="Panier" component={Panier}/>
+      <Tab.Screen name="Accountsetting" component={Accountsetting}/>
+    </Tab.Navigator>
   );
-}
-
-const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
-  },
-});
+};
+ messaging().setBackgroundMessageHandler(async () => {});
+const App = () => {
+  const netInfo = useNetInfo();
+  const [firstNavigate,setFirstNavigate] = useState<'MainTabs'|'logIn'|'Onboarding'|''>('');
+  useEffect(()=>{
+    const init = async()=>{
+    const isFirstAccessToApp = await AsyncStorage.getItem('isFirstAccessToApp');
+    if(!isFirstAccessToApp) {
+      setFirstNavigate('Onboarding');
+    }
+    else {
+    api.post('/user/verifyrefreshtoken').then(async (reponse)=>{
+      if(reponse.data.msg === 'less then 24 hours') {
+        await EncryptedStorage.setItem('accessToken',reponse.data.token);
+      }
+      setFirstNavigate('MainTabs');
+    }).catch(()=>{
+      setFirstNavigate('logIn');
+    });
+    };
+   };
+    init();
+    InterceptorReponse();
+   },[]);
+  if (netInfo.isConnected === null || netInfo.isConnected === undefined) {
+    return null;
+  }
+  if (!netInfo.isConnected){
+    return (
+    <View>
+      <Text style={{fontSize:30,fontFamily:poppinregular}}>Pas de connexions</Text>
+    </View>
+    );
+  }
+  else {
+    return (
+    <Provider store={store}>
+      <NavigationContainer>
+        {firstNavigate !== '' && ( <Stack.Navigator initialRouteName={firstNavigate} screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+          <Stack.Screen name="Onboarding" component={Onboarding} />
+          <Stack.Screen name="Notification" component={Notification}  />
+          <Stack.Screen name="FoodDetails" component={FoodDetails} />
+          <Stack.Screen name="logIn" component={logIn} />
+          <Stack.Screen name="Singup" component={Signup} />
+        </Stack.Navigator>)}
+      </NavigationContainer>
+    </Provider>
+  );
+  }
+};
 
 export default App;

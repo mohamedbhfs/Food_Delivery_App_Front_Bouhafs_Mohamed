@@ -1,4 +1,4 @@
-package com.monapp
+package notification.Valide.Android
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "976495103052",
+    "project_id": "monapp-e513d",
+    "storage_bucket": "monapp-e513d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:976495103052:android:f6c73d45c2103f621a78e9",
+        "android_client_info": {
+          "package_name": "notification.Valide.Android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOOxjcWizV44tY241XiChyL2MDteWdLK8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

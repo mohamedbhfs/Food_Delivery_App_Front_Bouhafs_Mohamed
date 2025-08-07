@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "lottiereactnative_autolinked_build",
+		"source" : "C:/Users/LENOVO/Desktop/MonApp/node_modules/lottie-react-native/android/build/generated/source/codegen/jni"
+	}
+}

@@ -1,4 +1,4 @@
-package com.monapp
+package notification.Valide.Android
 
 import android.app.Application
 import com.facebook.react.PackageList
